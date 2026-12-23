@@ -1,6 +1,30 @@
-# UIT-VSFC Low-Data Pilot (UIT NLP release, v2)
+# Low-data and class-imbalance study on UIT-VSFC
 
-This pilot examines **training-data scarcity and class imbalance** for 3-class Vietnamese student-feedback sentiment classification. It is a coursework-level empirical comparison, not a new normalization algorithm or a claim of a previously unsolved research gap.
+How do scarce training data and a rare *neutral* class affect sentiment classification of Vietnamese student feedback, and does class weighting help? A small, controlled comparison of TF-IDF + logistic regression with a frozen test plan. It proposes no new method.
+
+[![CI](https://github.com/khanhtrphuocbao/uit_vsfc/actions/workflows/ci.yml/badge.svg)](https://github.com/khanhtrphuocbao/uit_vsfc/actions/workflows/ci.yml)
+
+## Main result
+
+On the held-out test set (3,166 sentences), balanced class weights raise macro-F1 from 0.648 to 0.724: **+0.076, 95% paired-bootstrap interval [0.048, 0.103]**. Neutral recall rises from 6.6% to 40.1%, while accuracy falls by 1.7 points.
+
+| Training data | Features | Class weight | Macro-F1 | Neutral F1 | Accuracy |
+| --- | --- | --- | ---: | ---: | ---: |
+| 100% (11,426) | word | none | 0.648 | 0.120 | 0.889 |
+| 100% (11,426) | word | balanced | 0.724 | 0.367 | 0.872 |
+| 100% (11,426) | character | none | 0.636 | 0.098 | 0.882 |
+| 100% (11,426) | character | balanced | 0.735 | 0.409 | 0.866 |
+| 10% (1,142) | word | none | 0.580 | 0.000 | 0.848 |
+| 10% (1,142) | word | balanced | 0.634 | 0.175 | 0.839 |
+
+Word features with and without weighting were the declared primary comparison; the character rows are exploratory. Source: [`outputs/final_test`](outputs/final_test).
+
+- **Accuracy hides the problem.** With 10% of the data and no weighting, accuracy is 85% although no neutral sentence is recognised.
+- **Weighting is a trade-off.** Neutral precision drops from 0.69 to 0.34. On validation, weighting stopped helping once 20% of the training sample was neutral.
+
+![Neutral F1 by neutral share](outputs/extended_validation/figures/neutral_f1_by_neutral_ratio.png)
+
+More detail: [extended validation report](outputs/extended_validation/EXTENDED_VALIDATION_REPORT.md) (written before the test was run) and [verification notes](TESTING.md).
 
 ## Dataset and the requested loader
 
@@ -49,6 +73,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
+
+To repeat the published runs or the full test suite, use Python 3.12.9 and `requirements-lock.txt`. The final-test runner checks these versions and refuses others.
 
 On Windows, activate the venv using `.venv\\Scripts\\activate`.
 
@@ -119,7 +145,7 @@ Validation runs write `train_sample_manifest.json`, `validation_results.csv`, `v
 - Topic is never used to predict sentiment: that would introduce a separate explanatory variable.
 - Class weighting does not change the number of source examples; it changes the classifier's loss.
 - Duplicate/overlapping text and conflicting labels are *reported* rather than silently removed. Document potential leakage before drawing broad conclusions.
-- Dataset creators list the license as **unknown**. Confirm usage and redistribution terms with the authors if necessary. This archive contains **no dataset rows** and **no invented scores**.
+- Dataset creators list the license as **unknown**. Confirm usage and redistribution terms with the authors if necessary. Files in `outputs/extended_validation` include sentences from the validation split (`validation_predictions.csv`, `review_candidates.csv`, `blind_review.csv`, `conflicting_labels.csv`).
 - This is an empirical class-imbalance experiment; it does not demonstrate a novel method or generalize to all Vietnamese writing styles.
 
 ## References
@@ -129,4 +155,3 @@ Validation runs write `train_sample_manifest.json`, `validation_results.csv`, `v
 - HF converted Parquet branch: https://huggingface.co/datasets/uitnlp/vietnamese_students_feedback/tree/refs%2Fconvert%2Fparquet
 - Nguyen et al. (2018), UIT-VSFC, KSE: https://doi.org/10.1109/KSE.2018.8573337
 - scikit-learn leakage guidance: https://scikit-learn.org/stable/common_pitfalls
-# uit_vsfc
