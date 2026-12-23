@@ -24,6 +24,8 @@ Word features with and without weighting were the declared primary comparison; t
 
 ![Neutral F1 by neutral share](outputs/extended_validation/figures/neutral_f1_by_neutral_ratio.png)
 
+**Data:** [uitnlp/vietnamese_students_feedback on Hugging Face](https://huggingface.co/datasets/uitnlp/vietnamese_students_feedback), 16,175 sentences (11,426 train, 1,583 validation, 3,166 test).
+
 More detail: [extended validation report](outputs/extended_validation/EXTENDED_VALIDATION_REPORT.md) (written before the test was run) and [verification notes](TESTING.md).
 
 ## Dataset and the requested loader
@@ -145,7 +147,7 @@ Validation runs write `train_sample_manifest.json`, `validation_results.csv`, `v
 - Topic is never used to predict sentiment: that would introduce a separate explanatory variable.
 - Class weighting does not change the number of source examples; it changes the classifier's loss.
 - Duplicate/overlapping text and conflicting labels are *reported* rather than silently removed. Document potential leakage before drawing broad conclusions.
-- Dataset creators list the license as **unknown**. Confirm usage and redistribution terms with the authors if necessary. Files in `outputs/extended_validation` include sentences from the validation split (`validation_predictions.csv`, `review_candidates.csv`, `blind_review.csv`, `conflicting_labels.csv`).
+- Dataset creators list the license as **unknown**. Confirm usage and redistribution terms with the authors if necessary. Error-analysis files in `outputs/extended_validation` quote sentences from the public validation split (`validation_predictions.csv`, `review_candidates.csv`, `blind_review.csv`, `conflicting_labels.csv`).
 - This is an empirical class-imbalance experiment; it does not demonstrate a novel method or generalize to all Vietnamese writing styles.
 
 ## References
